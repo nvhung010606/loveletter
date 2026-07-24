@@ -31,7 +31,11 @@ jobs:
       - name: Build
         run: npm run build
       - name: Configure Pages
+        # enablement:true turns on GitHub Pages (source = Actions) on the first run,
+        # so no manual Settings → Pages step is needed.
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
