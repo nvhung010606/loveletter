@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+/* ── modular styles ────────────────────────────────────────────────────────
+   Split by concern for maintainability; Vite bundles them back into one file.
+   Import ORDER defines the cascade — keep it the same as the old single file. */
+@import './styles/base.css'; /* fonts, tokens, reset, shared section rhythm    */
+@import './styles/wall.css'; /* moodboard wall + mouse-parallax wrapper         */
+@import './styles/hero.css'; /* landing titles, reveal crossfade, below-hero bg */
+@import './styles/sections.css'; /* collage → story → … → footer + responsive  */
+@import './styles/hstory.css'; /* horizontal-scroll story track (our story → end) */
+@import './styles/decoy.css'; /* surprise fake-YouTube cover that fades to reveal */

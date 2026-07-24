@@ -1,0 +1,77 @@
+/* ───────────────────────────────────────────────────────────────────────
+   MOODBOARD WALL  (landing background — drifts right → left, seamless)
+   ─────────────────────────────────────────────────────────────────────── */
+.wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, rgba(34, 29, 23, 0.1) 1.1px, transparent 1.3px);
+  background-size: 26px 26px;
+}
+.wall-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: wall-drift 75s linear infinite;
+  will-change: transform;
+}
+@keyframes wall-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* stop drifting (and compositing) once the landing is scrolled past */
+.wall.is-paused .wall-track {
+  animation-play-state: paused;
+}
+.wall-set {
+  display: flex;
+  gap: clamp(5px, 0.6vw, 9px);
+  padding: 0 clamp(3px, 0.4vw, 5px);
+  align-items: flex-start;
+}
+.wall-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.6vw, 9px);
+  width: clamp(170px, 18vw, 360px);
+}
+.wall-col-0 { margin-top: -4vh; }
+.wall-col-1 { margin-top: -17vh; }
+.wall-col-2 { margin-top: -8vh; }
+.wall-col-3 { margin-top: -21vh; }
+.wall-col-4 { margin-top: -12vh; }
+.wall-col-5 { margin-top: -6vh; }
+.wall-col-6 { margin-top: -16vh; }
+.wall-col-7 { margin-top: -9vh; }
+.wall-col-8 { margin-top: -14vh; }
+.wall-col-9 { margin-top: -5vh; }
+.wall-col-10 { margin-top: -19vh; }
+.wall-col-11 { margin-top: -10vh; }
+.wall-card {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 22px -12px rgba(34, 29, 23, 0.45);
+  /* uniform portrait cards so every column is tall enough to fill the bottom */
+  aspect-ratio: 3 / 4;
+}
+.wall-card img,
+.wall-card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* wrapper that receives the mouse-parallax transform (wall drifts inside it) */
+.wall-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  will-change: transform;
+}

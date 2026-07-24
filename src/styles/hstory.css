@@ -1,0 +1,333 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   HORIZONTAL STORY — from "our story" to the ending, the page travels sideways.
+   Native horizontal scroll-snap (phones swipe left/right); a wheel handler in
+   HorizontalStory.tsx redirects vertical scroll to horizontal on desktop.
+   ───────────────────────────────────────────────────────────────────────── */
+.hstory {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  overflow-x: hidden; /* unlocked to `auto` once the crossfade finishes (.is-ready) */
+  overflow-y: hidden;
+  background: var(--bg);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  pointer-events: none;
+}
+.hstory.is-ready {
+  overflow-x: auto;
+  pointer-events: auto;
+}
+.hstory::-webkit-scrollbar {
+  display: none;
+}
+
+.hpanel {
+  position: relative;
+  z-index: 1; /* above the wavy thread */
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  scroll-snap-align: start;
+  overflow: hidden;
+  display: grid;
+  /* a real full-width column so width:100% content (bento, countdown) fills it,
+     and narrower content (max-width) still centres */
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(2rem, 6vh, 5rem) clamp(1.5rem, 5vw, 6rem);
+}
+
+/* full-bleed panels (the dark vision + the closing video) */
+.hpanel-full {
+  padding: 0;
+}
+.hpanel-full > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* panel 0 — the "our story" doorway that the crossfade lands on */
+.hpanel-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.4rem, 4vh, 2.6rem);
+}
+.hpanel-intro .reveal-moments-title {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+}
+
+/* title stacked over a photo (our first date) */
+.hpanel-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vh, 2rem);
+  max-height: 100%;
+}
+/* the date under the first-date photo */
+.first-date-label {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* strip the reused sections' own vertical rhythm inside a fixed-height panel */
+.hpanel .section {
+  padding: 0;
+  width: 100%;
+  min-height: 0;
+  /* the vertical-layout content-visibility rule would glitch inside a panel */
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+}
+.hpanel .story-title {
+  margin: 0;
+}
+
+/* keep every panel's media inside one screen */
+.hpanel .first-message {
+  max-width: min(520px, 60vw);
+}
+.hpanel .first-message-shot {
+  width: min(440px, 52vh);
+}
+/* the caption under the screenshot — sized up + weightier so it carries the same
+   presence as the "our first date" title that follows (serif, italic, ink) */
+.hpanel .first-message-note {
+  font-size: clamp(1.5rem, 3.6vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.18;
+  max-width: 20ch;
+  margin-top: clamp(1rem, 2.6vh, 1.7rem);
+}
+/* the proposal — "she said yes": two Locket captures, casually layered + tilted,
+   each rising and settling into its angle as the panel scrolls in (motion in
+   HorizontalStory.tsx), with a lift on hover */
+.say-yes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 2vh, 1.4rem);
+  width: 100%;
+}
+.say-yes-stage {
+  position: relative;
+  width: min(640px, 90vw);
+  height: min(52vh, 430px);
+  margin: 0 auto;
+}
+.say-yes-shot {
+  position: absolute;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 26px 56px -26px rgba(34, 29, 23, 0.6);
+  will-change: transform;
+}
+.say-yes-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.say-yes-shot.shot-a {
+  left: 5%;
+  top: 20%;
+  width: min(288px, 40vh);
+  z-index: 2;
+}
+.say-yes-shot.shot-b {
+  left: 48%;
+  top: 1%;
+  width: min(228px, 32vh);
+  z-index: 1;
+}
+
+/* "falling in love" — a scattered, floating collage of hang-out photos. Cards are
+   absolutely placed, scatter into view (Framer, in HorizontalStory.tsx), drift gently
+   at their own speed (the float keyframes below), and lift on hover. */
+.hpanel-collage {
+  padding: 0;
+}
+.fall {
+  position: absolute;
+  inset: clamp(0.75rem, 2.5vh, 1.75rem) clamp(0.75rem, 2.5vw, 2rem);
+}
+.fall-title {
+  position: absolute;
+  /* the wall is many screens wide — keep the title centred in the FIRST screenful */
+  left: 50vw;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  /* a soft cream halo so the title stays legible over the photos behind it */
+  text-shadow: 0 0 22px var(--bg), 0 0 44px var(--bg), 0 2px 10px var(--bg);
+}
+.moment {
+  position: absolute;
+  will-change: transform;
+}
+/* each photo sits in a little cream picture frame (matte border + soft shadow) */
+.moment-float {
+  width: 100%;
+  height: 100%;
+  background: #fbf8f2;
+  padding: clamp(4px, 0.55vw, 10px);
+  border-radius: 4px;
+  box-shadow: 0 16px 38px -16px rgba(34, 29, 23, 0.55), 0 2px 6px rgba(34, 29, 23, 0.16);
+  animation-name: moment-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.moment-float img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+@keyframes moment-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.4deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(0.4deg);
+  }
+}
+
+/* chapters (falling in love / the next step) — centred text, then the pictures,
+   matching the rest of the story (no more text-beside-deck split) */
+.chapter-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(0.6rem, 1.8vh, 1.3rem);
+  max-width: min(900px, 92vw);
+  margin: 0 auto;
+}
+.chapter-stack .eyebrow {
+  margin: 0;
+}
+.chapter-stack .chapter-title {
+  margin: 0;
+}
+.chapter-stack .chapter-body {
+  margin: 0 auto;
+  max-width: 46ch;
+}
+.chapter-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.9rem, 2.2vw, 1.6rem);
+  justify-content: center;
+  align-items: center;
+  margin-top: clamp(0.4rem, 1.6vh, 1.2rem);
+}
+.chapter-pic {
+  margin: 0;
+  width: min(236px, 30vh);
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -24px rgba(34, 29, 23, 0.5);
+  will-change: transform;
+}
+.chapter-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hpanel .chapter-solo {
+  max-width: min(400px, 34vh);
+  margin: 0;
+}
+.hpanel .chapter {
+  max-width: min(1120px, 92vw);
+  margin: 0;
+  align-items: center;
+}
+.hpanel .deck {
+  /* give the polaroid stack a definite height so aspect-ratio resolves
+     (in a grid cell it was collapsing to 0) */
+  height: min(56vh, 580px);
+  aspect-ratio: 4 / 5;
+  width: auto;
+  max-width: 90%;
+  margin: 0 auto;
+}
+.hpanel .details-grid {
+  max-width: min(1120px, 92vw);
+}
+
+/* dark + video panels fill their frame */
+.hpanel-full .vision {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0 clamp(1.5rem, 5vw, 6rem);
+}
+.hpanel-full .footer {
+  height: 100%;
+  min-height: 0;
+  /* the global `.footer{content-visibility:auto}` (old vertical layout) would skip rendering
+     the closing video off-screen and stall its playback — keep it live here */
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+}
+
+/* a real (photographic) cherry branch — public/blossoms/branch.png — tiled across the
+   whole story and revealed left→right by a soft mask edge as you scroll. See
+   HorizontalStory.tsx for the tiling + the --rev scroll driver. */
+.branch-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* clip the branch copies to the track width — their overlap used to overhang the last
+     panel by a few hundred px, which was scrollable as empty cream past the ending */
+  overflow: hidden;
+  --rev: 0px;
+  /* opaque up to the reveal edge, then a soft fade just ahead of it so blossoms bloom in.
+     at --rev:0 the whole visible layer sits past the transparent stop → nothing shows at
+     "our story"; it only begins as you scroll onward. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--rev) - 340px),
+    transparent calc(var(--rev) - 20px)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--rev) - 340px),
+    transparent calc(var(--rev) - 20px)
+  );
+}
+.branch-img {
+  position: absolute;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}

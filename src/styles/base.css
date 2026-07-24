@@ -1,0 +1,113 @@
+/* self-hosted script face for the couple's name — relative path so Vite fingerprints
+   it and rewrites the URL with the deploy base (works under /loveletter/ on Pages) */
+@font-face {
+  font-family: 'Allura';
+  src: url('../fonts/Allura-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   TOKENS — warm editorial / cinematic
+   ─────────────────────────────────────────────────────────────────────── */
+:root {
+  --bg: #f5f1e8; /* warm cream                       */
+  --bg-2: #efe9dd;
+  --ink: #221d17; /* warm near-black                  */
+  --ink-soft: #6d6358;
+  --accent: #b06a43; /* terracotta / rust               */
+  --accent-deep: #8c4f2e;
+  --line: rgba(34, 29, 23, 0.14);
+  --paper: #fbf8f2;
+
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --script: 'Allura', 'Brush Script MT', cursive;
+
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  /* scale the whole site up so nothing feels small — every rem-based size (type,
+     spacing, the countdown, the name) grows with this. Floor 18px, up to 24px on
+     large Mac displays. Bump these numbers to zoom the whole site further. */
+  font-size: clamp(18px, 1vw + 4px, 24px);
+  /* hide the page scrollbar for a clean cinematic canvas — scrolling still works */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge/IE */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* WebKit — Chrome / Safari */
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  /* clip (not hidden) so the page doesn't become a scroll container —
+     hidden here computes to `overflow: hidden auto` and breaks the fixed landing */
+  overflow-x: clip;
+}
+#root {
+  width: 100%;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+.serif {
+  font-family: var(--serif);
+}
+
+/* shared section rhythm */
+.section {
+  position: relative;
+  z-index: 1;
+  /* tighter side padding so content fills the screen instead of floating in a
+     narrow centre column; trimmed vertical rhythm too */
+  padding: clamp(3.5rem, 9vh, 7rem) clamp(1.25rem, 3.5vw, 3rem);
+}
+.eyebrow {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* corner control for the background song */
+.music-toggle {
+  position: fixed;
+  right: clamp(0.9rem, 2vw, 1.6rem);
+  bottom: clamp(0.9rem, 2vw, 1.6rem);
+  z-index: 200;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(251, 248, 242, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 6px 20px -8px rgba(34, 29, 23, 0.4);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.music-toggle:hover {
+  transform: scale(1.08);
+  background: rgba(251, 248, 242, 0.85);
+}
+

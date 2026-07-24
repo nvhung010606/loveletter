@@ -1,0 +1,103 @@
+/* ── landing title — sits directly on the drifting wall, no panel ── */
+.hero-titles {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  padding: 1.5rem;
+  pointer-events: none;
+}
+.hero-names {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.8rem, 10vw, 7rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+  color: var(--paper);
+  margin: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 14px rgba(0, 0, 0, 0.45),
+    0 10px 55px rgba(0, 0, 0, 0.5);
+}
+/* "moments, lately" that fades in over the cream as the landing recedes */
+.reveal-moments {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.reveal-moments-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  color: var(--ink);
+  margin: 0;
+}
+/* ───────────────────────────────────────────────────────────────────────
+   HERO
+   ─────────────────────────────────────────────────────────────────────── */
+/* landing→story crossfade: a scroll zone with a pinned stage inside. The sideways
+   story lives IN this stage (fades in as the wall fades out) so there is no vertical
+   gap — the crossfade completes exactly at max scroll, then travel goes horizontal. */
+.reveal {
+  position: relative;
+  height: 220vh;
+}
+.reveal-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+/* the horizontal track, layered over the moodboard inside the pinned stage */
+.hstory-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none; /* let the moodboard parallax through until the story is live */
+}
+/* the rest of the site, after the landing→moments crossfade */
+.below-hero {
+  position: relative;
+  background: var(--bg);
+}
+/* skip layout/paint for sections still below the fold — smoother scroll on mobile.
+   `auto` height means the browser reuses each section's real size after first paint. */
+.story,
+.collage,
+.countdown,
+.details,
+.vision,
+.faq,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+.hero-bg,
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+.kenburns {
+  animation: kenburns 22s ease-out both;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: scale(1);
+  }
+}

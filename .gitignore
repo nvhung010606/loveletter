@@ -1,0 +1,31 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── love-letter specific ──────────────────────────────────────────────
+# the couple's raw ~5GB media library (source clips/photos, has files >100MB
+# that GitHub rejects) — only the processed assets in public/ get published
+💖/
+# the stray fried-rice source screenshot (already cropped into public/decoy.jpg)
+/Screenshot*.png

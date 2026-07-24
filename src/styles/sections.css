@@ -1,0 +1,476 @@
+/* ───────────────────────────────────────────────────────────────────────
+   COLLAGE
+   ─────────────────────────────────────────────────────────────────────── */
+.collage {
+  background: var(--bg);
+  padding: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 5vw, 4rem) clamp(3rem, 9vh, 7rem);
+  text-align: center;
+}
+.collage-head {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-style: italic;
+  color: var(--ink);
+  margin-bottom: 2.5rem;
+}
+.collage-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(0.6rem, 1.6vw, 1.1rem);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.collage-grid figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -24px rgba(34, 29, 23, 0.5);
+}
+.collage-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* single featured photo — centered */
+.c-solo { grid-column: 4 / span 6; aspect-ratio: 3/4; }
+.c1 { grid-column: span 5; aspect-ratio: 4/5; }
+.c2 { grid-column: span 7; aspect-ratio: 16/11; }
+.c3 { grid-column: span 4; aspect-ratio: 1/1; }
+.c4 { grid-column: span 4; aspect-ratio: 1/1; }
+.c5 { grid-column: span 4; aspect-ratio: 1/1; }
+.c6 { grid-column: span 12; aspect-ratio: 21/9; }
+@media (max-width: 640px) {
+  .c1, .c2, .c3, .c4, .c5 { grid-column: span 6; aspect-ratio: 1/1; }
+  .c6 { grid-column: span 12; aspect-ratio: 16/10; }
+  .c-solo { grid-column: 2 / span 10; }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   OUR STORY  (chapters + photo decks)
+   ─────────────────────────────────────────────────────────────────────── */
+.story {
+  background: var(--bg);
+}
+/* prologue — the first Instagram message, shown above "our first date" */
+.first-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 460px;
+  margin: 0 auto clamp(3rem, 9vh, 6rem);
+}
+.first-message .eyebrow {
+  margin-bottom: 1.1rem;
+}
+.first-message-shot {
+  margin: 0;
+  width: min(340px, 82vw);
+  border-radius: 26px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 60px -26px rgba(34, 29, 23, 0.55);
+}
+.first-message-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.first-message-note {
+  margin: 1.15rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+  color: var(--ink);
+}
+.story-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 11vw, 8rem);
+  text-align: center;
+  letter-spacing: -0.02em;
+  margin: 0 0 clamp(2.5rem, 7vh, 5rem);
+}
+.chapter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 1560px;
+  margin: 0 auto clamp(4rem, 12vh, 8rem);
+}
+.chapter:nth-child(even) .chapter-text {
+  order: 2;
+}
+.chapter-text .eyebrow {
+  margin-bottom: 0.8rem;
+}
+.chapter-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4.4vw, 3rem);
+  line-height: 1.05;
+  margin: 0 0 1.1rem;
+}
+.chapter-body {
+  font-size: clamp(1.08rem, 1.4vw, 1.32rem);
+  line-height: 1.75;
+  color: var(--ink-soft);
+  max-width: 44ch;
+}
+/* the polaroid photo deck */
+/* photo-only chapter (e.g. the first-date cake shot) — a single clean card */
+.chapter-solo {
+  margin: 0 auto clamp(4rem, 12vh, 8rem);
+  max-width: min(820px, 92vw);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -22px rgba(34, 29, 23, 0.5);
+}
+.chapter-solo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.deck {
+  position: relative;
+  aspect-ratio: 4/5;
+  perspective: 1200px;
+}
+.deck-card {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  padding: 0.7rem 0.7rem 2.4rem;
+  border-radius: 4px;
+  box-shadow: 0 24px 50px -22px rgba(34, 29, 23, 0.55);
+}
+.deck-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.deck-card figcaption {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+  .chapter {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .chapter:nth-child(even) .chapter-text {
+    order: 0;
+  }
+  .chapter-body {
+    max-width: none;
+  }
+  .deck {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   COUNTDOWN
+   ─────────────────────────────────────────────────────────────────────── */
+.countdown {
+  background: var(--bg);
+  text-align: center;
+}
+.countdown-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: var(--ink-soft);
+  margin-bottom: 1.6rem;
+}
+.countdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.9rem, 3vw, 2.6rem) clamp(1rem, 3.4vw, 2.8rem);
+}
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cd-num {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5.5vw, 3.9rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cd-lbl {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-top: 0.7rem;
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   DETAILS  (bento grid)
+   ─────────────────────────────────────────────────────────────────────── */
+.details {
+  background: var(--bg);
+}
+.details-head {
+  text-align: center;
+  margin-bottom: clamp(2rem, 6vh, 4rem);
+}
+.details-head h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  margin: 0.6rem 0 0;
+}
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.7rem, 1.6vw, 1.1rem);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.bento-card {
+  position: relative;
+  aspect-ratio: 4/3;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.3rem;
+  cursor: pointer;
+  isolation: isolate;
+}
+.bento-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.62) 100%);
+}
+.bento-card:hover img {
+  transform: scale(1.07);
+}
+.bento-card h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+  margin: 0 0 0.2rem;
+}
+.bento-card p {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  opacity: 0.86;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   VISION  (big statement)
+   ─────────────────────────────────────────────────────────────────────── */
+.vision {
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+.vision p {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(1.7rem, 5vw, 3.6rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  max-width: 20ch;
+  margin: 0 auto;
+}
+.vision .word {
+  display: inline-block;
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   FAQ
+   ─────────────────────────────────────────────────────────────────────── */
+.faq {
+  background: var(--bg);
+}
+.faq-wrap {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.faq-side h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  margin: 0 0 1rem;
+}
+.faq-side p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.faq-side a {
+  color: var(--accent);
+}
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 0.2rem;
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  color: var(--ink);
+}
+.faq-q .plus {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  position: relative;
+  transition: transform 0.3s ease;
+  color: var(--accent);
+}
+.faq-q .plus::before,
+.faq-q .plus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+}
+.faq-q .plus::before { width: 100%; height: 1.5px; }
+.faq-q .plus::after { width: 1.5px; height: 100%; }
+.faq-item.open .plus { transform: rotate(135deg); }
+.faq-a {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+.faq-a-inner {
+  padding: 0 0.2rem 1.3rem;
+  max-width: 52ch;
+}
+@media (max-width: 760px) {
+  .faq-wrap { grid-template-columns: 1fr; }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────────────────────────────────────── */
+.footer {
+  position: relative;
+  height: 78vh;
+  min-height: 480px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+  color: #fff;
+}
+.footer-videos {
+  position: absolute;
+  inset: 0;
+}
+.footer-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  filter: brightness(0.55);
+}
+.footer-video.is-active {
+  opacity: 1;
+}
+.footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 30%, rgba(0, 0, 0, 0.55));
+}
+.footer-inner {
+  position: relative;
+  z-index: 2;
+}
+.footer-inner .line {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 6vw, 4rem);
+  margin: 0 0 1.4rem;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
+}
+/* the "together since…" countdown, now layered over the closing video: light on dark,
+   transparent (no cream panel), compact (no section padding) */
+.footer .countdown {
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  margin: 0 0 clamp(1.1rem, 3vh, 1.9rem);
+}
+.footer .countdown-label {
+  color: rgba(251, 248, 242, 0.92);
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.55);
+  margin-bottom: clamp(0.7rem, 2vh, 1.2rem);
+}
+.footer .cd-num {
+  color: #fbf8f2;
+  font-size: clamp(1.6rem, 4.4vw, 3.1rem);
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.6);
+}
+.footer .cd-lbl {
+  color: rgba(251, 248, 242, 0.72);
+}
+.footer-names {
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wall-track { animation: none; }
+}
