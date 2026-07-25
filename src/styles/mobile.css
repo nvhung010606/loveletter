@@ -1,0 +1,198 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   PHONES & TABLETS — unfold the sideways story into a normal vertical page.
+
+   The desktop experience is a 220vh pinned crossfade whose stage holds a
+   horizontally-scrolled track. That model needs a wide viewport and a wheel,
+   and it fights the mobile URL bar (which changes innerHeight, and with it the
+   "crossfade finished" threshold the track waits for). So on small/touch
+   screens everything here flattens it back into one plain top-to-bottom scroll:
+   the moodboard becomes a full-screen cover, then each story panel stacks under
+   it. Desktop is untouched — every rule below lives inside the media query.
+
+   Loaded LAST in index.css so it wins the cascade. `!important` appears only
+   where React/Framer write the property as an INLINE style (the crossfade
+   opacities, the parallax transform, the collage panel's width, each floating
+   photo's absolute position) — inline styles can't be beaten any other way.
+   ───────────────────────────────────────────────────────────────────────── */
+@media (max-width: 820px), (pointer: coarse) and (max-width: 1100px) {
+  /* ── 1. unpin the crossfade: no 220vh scroll zone, no sticky stage ────── */
+  .reveal {
+    height: auto;
+  }
+  .reveal-stage {
+    position: static;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  /* ── 2. the moodboard becomes a plain full-screen cover ───────────────── */
+  .wall-parallax {
+    position: relative;
+    height: 100vh;
+    height: 100svh; /* the SMALL viewport height — never clipped by the URL bar */
+    /* Framer drives scale/opacity inline for the desktop crossfade; there is no
+       crossfade here, so the wall just sits at full strength */
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* the couple's name, centred over that cover (.reveal is the positioned
+     ancestor, and the wall is the first thing in it) */
+  .hero-titles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100svh;
+    display: grid;
+    place-items: center;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* ── 3. the story track joins the normal document flow ────────────────── */
+  .hstory-layer {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    opacity: 1 !important;
+    pointer-events: auto;
+  }
+  .hstory,
+  .hstory.is-ready {
+    display: block;
+    height: auto;
+    overflow: visible;
+    pointer-events: auto;
+  }
+  /* panels stack top-to-bottom instead of sitting side by side.
+     width/flex are !important — the collage panel sets them inline. */
+  .hpanel {
+    flex: none !important;
+    width: 100% !important;
+    height: auto;
+    min-height: auto;
+    padding: clamp(3rem, 8vh, 4.5rem) clamp(1.25rem, 6vw, 2.5rem);
+  }
+  .hpanel-full {
+    padding: 0;
+  }
+  .hpanel-full > * {
+    width: 100%;
+    height: auto;
+  }
+  /* The cherry branch still runs the whole journey — but the journey is vertical now, so
+     the copies are stood on end (rotated in HorizontalStory.tsx) and the bloom-in mask
+     sweeps TOP→BOTTOM instead of left→right. `--rev` is driven by page scroll. */
+  .branch-layer {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--rev) - 240px),
+      transparent calc(var(--rev) - 20px)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--rev) - 240px),
+      transparent calc(var(--rev) - 20px)
+    );
+  }
+
+  /* ── 4. per-panel reflow ──────────────────────────────────────────────── */
+  .hpanel .story-title,
+  .hpanel-intro .reveal-moments-title {
+    font-size: clamp(2rem, 8vw, 3rem);
+    margin: 0;
+  }
+  .hpanel .first-message {
+    max-width: min(460px, 88vw);
+  }
+  .hpanel .first-message-shot {
+    width: min(320px, 76vw);
+  }
+  .hpanel .first-message-note {
+    font-size: clamp(1.2rem, 5.5vw, 1.7rem);
+    max-width: 22ch;
+  }
+  .hpanel .chapter-solo {
+    max-width: min(340px, 78vw);
+  }
+  .hpanel .deck {
+    height: auto;
+    max-width: min(320px, 78vw);
+  }
+  .chapter-pic {
+    width: min(160px, 40vw);
+  }
+
+  /* "she said yes" — the two tilted Locket shots stop overlapping and stack.
+     Framer still writes the rotation inline, so they keep their casual tilt. */
+  .say-yes-stage {
+    position: static;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1.5rem, 6vw, 2.5rem);
+  }
+  .say-yes-shot,
+  .say-yes-shot.shot-a,
+  .say-yes-shot.shot-b {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(290px, 70vw);
+  }
+
+  /* "falling in love" — still a scattered wall, just running DOWN the page instead of
+     across it. The cards stay absolutely positioned (as on desktop); mobileScatter() in
+     HorizontalStory.tsx writes their left/top/width inline as percentages, and the wall's
+     height comes from an inline `aspect-ratio`. So there is nothing to override here
+     beyond turning the container back into a normal in-flow block. */
+  .hpanel-collage {
+    padding: clamp(2rem, 6vh, 3rem) clamp(0.6rem, 2.5vw, 1.1rem);
+  }
+  .fall {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  /* `will-change: transform` exists for the hover lift, which a touch screen never fires.
+     Left on, it permanently promotes every card to its own GPU layer — 40 of them in the
+     collage alone — and that memory pressure is what makes scrolling feel gritty. */
+  .moment,
+  .chapter-pic,
+  .say-yes-shot {
+    will-change: auto;
+  }
+  /* 40 cards drifting forever means 40 layers the compositor can never rest. The scatter
+     already reads as alive through its tilt and overlap, so the drift is the cheapest
+     thing to give up on a phone. */
+  .moment-float {
+    animation: none;
+  }
+
+  /* the title sits in the clear band mobileScatter() reserves at the top (M_TITLE_BAND),
+     so photos scatter beneath it rather than through it */
+  .fall-title {
+    left: 0;
+    right: 0;
+    top: 0;
+    transform: none;
+    white-space: normal;
+    font-size: clamp(1.9rem, 8vw, 3rem);
+    margin: 0;
+    text-align: center;
+  }
+
+  /* ── 5. the closing montage — edge to edge, the full screen ───────────── */
+  .hpanel-full .footer {
+    /* `lvh` = the viewport with the URL bar HIDDEN, i.e. the tallest it ever gets, so the
+       video always covers the screen with no cream gap under it. Deliberately not `dvh`:
+       that shrinks and grows as the bar slides, which would resize the last panel — and
+       the branch is tiled against the track's height, so it would re-tile mid-scroll. */
+    height: 100lvh;
+    /* beat the 480px floor in sections.css, which would overflow a phone in landscape */
+    min-height: 0;
+  }
+}

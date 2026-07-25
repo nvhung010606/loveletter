@@ -9,3 +9,4 @@
 @import './styles/sections.css'; /* collage → story → … → footer + responsive  */
 @import './styles/hstory.css'; /* horizontal-scroll story track (our story → end) */
 @import './styles/decoy.css'; /* surprise fake-YouTube cover that fades to reveal */
+@import './styles/mobile.css'; /* phones/tablets: unfold the sideways story to vertical */

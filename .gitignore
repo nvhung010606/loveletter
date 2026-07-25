@@ -33,3 +33,6 @@ dist-ssr
 # local tooling / credentials that must never be committed
 .hf/
 .claude/
+
+# internal working doc — keep out of the public repo
+/handoff.md

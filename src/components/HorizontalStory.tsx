@@ -25,7 +25,27 @@ const CONTENT_FRAC = 1744 / 1900
 const STEM_L = 0.24
 const STEM_R = 0.655
 
-type Copy = { x: number; y: number; w: number; h: number; flipY: boolean }
+// A tiled copy of the branch photo. On desktop the branch runs left→right (`vert:false`);
+// on phones the same cutout is stood on end and runs top→bottom (`vert:true`), in which
+// case x/y are the rotated strip's top-left, w is its LENGTH (vertical) and h its
+// THICKNESS (horizontal).
+type Copy = { x: number; y: number; w: number; h: number; flipY: boolean; vert: boolean }
+
+// keep this in lockstep with the media query at the top of src/styles/mobile.css
+const MOBILE_MQ = '(max-width: 820px), (pointer: coarse) and (max-width: 1100px)'
+
+function useIsMobile() {
+  const [m, setM] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ)
+    const on = () => setM(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return m
+}
 
 // deterministic pseudo-random in [0,1) so the scatter is stable across renders
 function rnd(seed: number): number {
@@ -96,6 +116,67 @@ const COLLAGE_COLS = Math.max(5, Math.round(FALL_COUNT / 2.4)) // ~2.4 photos pe
 const COLLAGE_W = COLLAGE_COLS * 21 // vw
 const FALL = masonryLayout(FALL_COUNT, COLLAGE_W, COLLAGE_COLS)
 
+// PHONES — the same memory wall, but running DOWN the page instead of across it.
+// Three loose columns keep the cards small (~a fifth of the screen wide each), and the
+// jitter is deliberately wider than the columns themselves so the grid dissolves and the
+// photos read as scattered everywhere rather than as tidy rows.
+// Every number is a fraction of the container's WIDTH, so the wall only needs
+// `aspect-ratio: 1 / totalH` to get its height — no JS measuring.
+const M_TITLE_BAND = 0.26 // clear space kept at the top for "falling in love"
+
+function mobileScatter(n: number) {
+  const COLS = 3
+  const colW = 1 / COLS
+  const gap = 0.028
+  const arList: [number, number][] = [
+    [3, 4],
+    [1, 1],
+    [4, 3],
+    [5, 4],
+    [4, 5],
+    [2, 3],
+  ]
+  const colItems: { i: number; w: number; h: number; aw: number; ah: number }[][] = Array.from(
+    { length: COLS },
+    () => [],
+  )
+  const colH = new Array(COLS).fill(0)
+  for (let i = 0; i < n; i++) {
+    let col = 0
+    for (let c = 1; c < COLS; c++) if (colH[c] < colH[col]) col = c
+    const w = colW * (0.54 + 0.34 * rnd(i * 3.3)) // ≈18–29% of the screen width
+    const [aw, ah] = arList[Math.floor(rnd(i * 4.1) * arList.length)]
+    const h = w * (ah / aw)
+    colItems[col].push({ i, w, h, aw, ah })
+    colH[col] += h + gap
+  }
+
+  const list = new Array(n)
+  let totalH = 0
+  for (let col = 0; col < COLS; col++) {
+    let y = M_TITLE_BAND
+    for (const it of colItems[col]) {
+      // jitter ~a whole column wide, so cards stray well outside their own column
+      const jx = (rnd(it.i * 1.7) - 0.5) * colW * 0.95
+      const jy = (rnd(it.i * 2.9) - 0.5) * gap * 2.2
+      list[it.i] = {
+        left: Math.min(0.985 - it.w, Math.max(0.015, col * colW + (colW - it.w) / 2 + jx)),
+        top: Math.max(M_TITLE_BAND * 0.5, y + jy),
+        w: it.w,
+        ar: `${it.aw} / ${it.ah}`,
+        rot: (rnd(it.i * 5.5) - 0.5) * 16, // ±8°
+        z: 1 + Math.floor(rnd(it.i * 6.7) * 4),
+        dur: 6 + rnd(it.i * 8.3) * 3,
+        fdelay: rnd(it.i * 9.7) * 3,
+      }
+      y += it.h + gap
+    }
+    totalH = Math.max(totalH, y)
+  }
+  return { list, totalH }
+}
+const MFALL = mobileScatter(FALL_COUNT)
+
 // The sideways story. It lives INSIDE the landing's pinned stage and fades in as the
 // moodboard fades out, so "our story" (panel 0) is the doorway: reach it, then the same
 // forward scroll travels sideways — continuously, no per-panel snap. Touch swipes too.
@@ -109,6 +190,7 @@ export default function HorizontalStory() {
   const [track, setTrack] = useState({ w: 0, h: 0 })
   const [copies, setCopies] = useState<Copy[]>([])
   const [dateAgo, setDateAgo] = useState(() => monthsAgo(wedding.story.firstDate))
+  const mobile = useIsMobile()
 
   // ready = the crossfade is finished (page is at max scroll) → horizontal takes over
   const isReady = () =>
@@ -195,26 +277,80 @@ export default function HorizontalStory() {
     const el = trackRef.current
     if (!el) return
     const build = () => {
-      const w = el.scrollWidth
       const vh = window.innerHeight
+      const list: Copy[] = []
+
+      if (mobile) {
+        // PHONES — stand the branch on end: copies tile DOWNWARD and each is rotated 90°,
+        // so the same cutout becomes a vine growing down the page. Rotating clockwise sends
+        // the photo's left edge (where the stem enters) to the TOP, so it still flows in the
+        // reading direction. Mirrored copies alternate to keep the weave, and `dipV` nudges
+        // them sideways so one copy's stem exits exactly where the next one's enters.
+        const vw = el.clientWidth
+        // offsetHeight, NOT scrollHeight: the branch layer is an absolutely-positioned
+        // child of this element, so it counts toward scrollHeight — measuring that would
+        // let the layer's own height feed back into the next rebuild and creep downward.
+        const H = el.offsetHeight
+        const bw = vw * 0.55 // the flowering band's WIDTH across the page
+        const cl = bw * BRANCH_AR // each copy's LENGTH, now running top→bottom
+        const step = cl * CONTENT_FRAC * 0.96
+        const dipV = (1 - STEM_L - STEM_R) * bw
+        const mid = vw / 2 - (1 - (STEM_L + STEM_R) / 2) * bw // centre the wave horizontally
+        const n = Math.ceil(H / step) + 1
+        for (let i = 0; i < n; i++) {
+          const flipY = i % 2 === 1
+          list.push({ x: flipY ? mid + dipV : mid, y: i * step, w: cl, h: bw, flipY, vert: true })
+        }
+        setTrack({ w: vw, h: H })
+        setCopies(list)
+        return
+      }
+
+      const w = el.scrollWidth
       const h = vh * 0.3 // the flowering band's height (smaller = daintier)
       const cw = h * BRANCH_AR
       const step = cw * CONTENT_FRAC * 0.96 // content edge-to-edge, a hair of blend
       const dip = (STEM_R - (1 - STEM_L)) * h // shift flipped copies so the stem connects
       const mid = vh / 2 - ((STEM_L + STEM_R) / 2) * h // centre the wave vertically
       const n = Math.ceil(w / step) + 1
-      const list: Copy[] = []
       for (let i = 0; i < n; i++) {
         const flipY = i % 2 === 1
-        list.push({ x: i * step, y: flipY ? mid + dip : mid, w: cw, h, flipY })
+        list.push({ x: i * step, y: flipY ? mid + dip : mid, w: cw, h, flipY, vert: false })
       }
       setTrack({ w, h: vh })
       setCopies(list)
     }
     build()
     window.addEventListener('resize', build)
-    return () => window.removeEventListener('resize', build)
-  }, [])
+    // on phones the track's HEIGHT is what the branch spans, and that keeps growing as
+    // photos decode — remeasure instead of tiling against a half-loaded page.
+    // DEBOUNCED: during first paint the height changes on nearly every decode, and
+    // rebuilding ~20 rotated copies each time was a stutter of its own making.
+    let t = 0
+    const remeasure = () => {
+      window.clearTimeout(t)
+      t = window.setTimeout(build, 150)
+    }
+    const ro = mobile ? new ResizeObserver(remeasure) : null
+    ro?.observe(el)
+    // A ResizeObserver alone was not enough: the first build ran against a page that was
+    // still ~1300px short of its final height, and if no later resize landed, the branch
+    // simply stopped partway down the story. Images finishing is the event that actually
+    // matters, and `load` does not bubble — hence capture. The two timers are a backstop
+    // for anything that slips through (late decode, a font reflow).
+    const onLoad = mobile ? remeasure : null
+    if (onLoad) el.addEventListener('load', onLoad, true)
+    const t1 = mobile ? window.setTimeout(build, 700) : 0
+    const t2 = mobile ? window.setTimeout(build, 2500) : 0
+    return () => {
+      window.removeEventListener('resize', build)
+      window.clearTimeout(t)
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      if (onLoad) el.removeEventListener('load', onLoad, true)
+      ro?.disconnect()
+    }
+  }, [mobile])
 
   // reveal the branch left→right as you scroll: a soft mask edge trails just ahead of you,
   // so the bough grows and its blossoms fade in along the journey. Ramp the lead across
@@ -223,6 +359,36 @@ export default function HorizontalStory() {
     const el = trackRef.current
     const layer = branchRef.current
     if (!el || !layer) return
+    if (mobile) {
+      // The track no longer scrolls itself — the PAGE does, so the reveal runs off
+      // window.scrollY against the track's document offset, cached once per rebuild.
+      // Deliberately NOT rAF-latched like the desktop path: that used a `ticking` boolean
+      // which, if a frame never arrives, stays true forever and the reveal wedges shut —
+      // leaving --rev at 0, which makes the mask fully transparent and the branch vanish
+      // entirely. Reading a cached scrollY costs nothing and forces no layout, so it is
+      // safe to just do the work on every scroll event.
+      let trackTop = el.getBoundingClientRect().top + window.scrollY
+      const paint = () => {
+        const vh = window.innerHeight
+        const scrolled = Math.max(0, window.scrollY - trackTop)
+        const lead = vh * 0.6 * Math.min(1, scrolled / vh)
+        // Quantise to 8px: the mask spans the whole track (thousands of px) and the browser
+        // re-rasterises it on every --rev change. The 220px soft edge hides the stepping.
+        layer.style.setProperty('--rev', Math.round((scrolled + lead) / 8) * 8 + 'px')
+      }
+      const remeasure = () => {
+        trackTop = el.getBoundingClientRect().top + window.scrollY
+        paint()
+      }
+      paint()
+      window.addEventListener('scroll', paint, { passive: true })
+      window.addEventListener('resize', remeasure)
+      return () => {
+        window.removeEventListener('scroll', paint)
+        window.removeEventListener('resize', remeasure)
+      }
+    }
+
     let ticking = false
     const paint = () => {
       ticking = false
@@ -241,7 +407,7 @@ export default function HorizontalStory() {
     paint()
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
-  }, [copies])
+  }, [copies, mobile])
 
   // keep the "N months ago" label current (it rolls over monthly)
   useEffect(() => {
@@ -266,13 +432,25 @@ export default function HorizontalStory() {
               src={BRANCH}
               className="branch-img"
               draggable={false}
-              style={{
-                left: `${c.x}px`,
-                top: `${c.y}px`,
-                width: `${c.w}px`,
-                height: `${c.h}px`,
-                transform: `scaleY(${c.flipY ? -1 : 1})`,
-              }}
+              style={
+                c.vert
+                  ? {
+                      // rotating about the centre turns the w×h box into an h×w one in the
+                      // same spot, so back the offsets out to land its top-left on (x, y)
+                      left: `${c.x + c.h / 2 - c.w / 2}px`,
+                      top: `${c.y + c.w / 2 - c.h / 2}px`,
+                      width: `${c.w}px`,
+                      height: `${c.h}px`,
+                      transform: `rotate(90deg) scaleY(${c.flipY ? -1 : 1})`,
+                    }
+                  : {
+                      left: `${c.x}px`,
+                      top: `${c.y}px`,
+                      width: `${c.w}px`,
+                      height: `${c.h}px`,
+                      transform: `scaleY(${c.flipY ? -1 : 1})`,
+                    }
+              }
             />
           ))}
         </div>
@@ -335,16 +513,30 @@ export default function HorizontalStory() {
 
       {/* 4 — falling in love: a wide, scroll-through wall — the photos spread across its
              whole length (COLLAGE_W vw) rather than crammed into one screen */}
-      <section className="hpanel hpanel-collage" style={{ flex: `0 0 ${COLLAGE_W}vw`, width: `${COLLAGE_W}vw` }}>
-        <div className="fall">
+      <section
+        className="hpanel hpanel-collage"
+        style={mobile ? undefined : { flex: `0 0 ${COLLAGE_W}vw`, width: `${COLLAGE_W}vw` }}
+      >
+        <div
+          className="fall"
+          // on phones the wall is a tall block whose height follows from its width
+          style={mobile ? { aspectRatio: `1 / ${MFALL.totalH.toFixed(3)}` } : undefined}
+        >
           <h2 className="fall-title">{wedding.fallingInLove.title}</h2>
           {wedding.fallingInLove.photos.map((src, i) => {
-            const c = FALL[i % FALL.length]
+            const c = mobile ? MFALL.list[i] : FALL[i % FALL.length]
+            const box = mobile
+              ? {
+                  left: `${(c.left * 100).toFixed(2)}%`,
+                  top: `${((c.top / MFALL.totalH) * 100).toFixed(2)}%`,
+                  width: `${(c.w * 100).toFixed(2)}%`,
+                }
+              : { left: `${c.left}%`, top: `${c.top}%`, width: `${c.w}vw` }
             return (
               <motion.div
                 key={i}
                 className="moment"
-                style={{ left: `${c.left}%`, top: `${c.top}%`, width: `${c.w}vw`, aspectRatio: c.ar, zIndex: c.z }}
+                style={{ ...box, aspectRatio: c.ar, zIndex: c.z }}
                 initial={{ opacity: 0, scale: 0.3, rotate: c.rot }}
                 whileInView={{ opacity: 1, scale: 1, rotate: c.rot }}
                 whileHover={{ scale: 1.13, rotate: 0, zIndex: 30 }}
@@ -355,7 +547,13 @@ export default function HorizontalStory() {
                   className="moment-float"
                   style={{ animationDuration: `${c.dur}s`, animationDelay: `${c.fdelay}s` }}
                 >
-                  <img src={src} alt="" loading="lazy" />
+                  {/* On a phone these cards are 71–113 CSS px — about 340 device px at DPR 3 —
+                      so the 345px sm/ variant is an exact fit. Serving the full 825×1100
+                      original here meant 6.2 MB of downloads and ~138 MB of decoded bitmap
+                      for 40 photos, which iOS evicts and re-decodes mid-scroll. That was
+                      the main reason the wall stuttered. Desktop draws them much larger,
+                      so it keeps the originals. */}
+                  <img src={mobile ? src.replace('/photos/', '/photos/sm/') : src} alt="" loading="lazy" />
                 </div>
               </motion.div>
             )

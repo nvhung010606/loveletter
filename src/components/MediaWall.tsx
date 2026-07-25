@@ -118,22 +118,29 @@ export default function MediaWall({ items }: { items: WallItem[] }) {
         if (v.paused) kick(v)
       })
     })
-    // safety: periodically restart any visible-but-paused clip
+    // pause the whole drift animation once the wall scrolls out of view
+    const wallEl = wallRef.current
+    let wallOnScreen = true
+    const wallObs = new IntersectionObserver(
+      ([e]) => {
+        wallOnScreen = e.isIntersecting
+        wallEl?.classList.toggle('is-paused', !e.isIntersecting)
+      },
+      { threshold: 0 },
+    )
+    if (wallEl) wallObs.observe(wallEl)
+
+    // safety: periodically restart any visible-but-paused clip. Skipped entirely once the
+    // wall is off-screen — otherwise this walked every clip calling getBoundingClientRect
+    // (a forced layout each time) for the whole rest of the visit.
     const tick = window.setInterval(() => {
+      if (!wallOnScreen) return
       els.forEach((v) => {
         const r = v.getBoundingClientRect()
         const visible = r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight
         if (visible && (v.paused || v.readyState < 2)) kick(v)
       })
     }, 4000)
-
-    // pause the whole drift animation once the wall scrolls out of view
-    const wallEl = wallRef.current
-    const wallObs = new IntersectionObserver(
-      ([e]) => wallEl?.classList.toggle('is-paused', !e.isIntersecting),
-      { threshold: 0 },
-    )
-    if (wallEl) wallObs.observe(wallEl)
 
     return () => {
       obs.disconnect()

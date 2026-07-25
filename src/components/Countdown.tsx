@@ -30,18 +30,34 @@ function getElapsed(fromISO: string) {
 export default function Countdown() {
   const [t, setT] = useState(() => getElapsed(wedding.anniversary))
   useEffect(() => {
-    const id = setInterval(() => setT(getElapsed(wedding.anniversary)), 1000)
+    // still sample every second so the minute rolls over on time, but bail out of the
+    // render unless something SHOWN changed — seconds aren't displayed, so re-rendering
+    // 60× a minute would only burn battery over the closing video.
+    const id = setInterval(() => {
+      setT((prev) => {
+        const next = getElapsed(wedding.anniversary)
+        return next.minutes === prev.minutes &&
+          next.hours === prev.hours &&
+          next.days === prev.days &&
+          next.months === prev.months &&
+          next.years === prev.years
+          ? prev
+          : next
+      })
+    }, 1000)
     return () => clearInterval(id)
   }, [])
 
-  // hide leading years unit until it's meaningful (keeps it to 5 tiles in year one)
+  // seconds are deliberately not shown — they made the row wrap onto a second line and
+  // drew the eye away from the photos. `getElapsed` still computes them: the minute
+  // borrows from them, so dropping them there would be off by up to a minute.
+  // Years stay hidden until meaningful, keeping it to 4 tiles in year one.
   const all: [string, number][] = [
     ['years', t.years],
     ['months', t.months],
     ['days', t.days],
     ['hours', t.hours],
     ['minutes', t.minutes],
-    ['seconds', t.seconds],
   ]
   const units = t.years > 0 ? all : all.slice(1)
 

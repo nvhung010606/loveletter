@@ -50,7 +50,12 @@ export default function Footer() {
     let raf = 0
     const check = () => {
       const r = el.getBoundingClientRect()
-      const onScreen = r.left < window.innerWidth * 0.85 && r.right > window.innerWidth * 0.15
+      // both axes: side by side on desktop (horizontal track), stacked on mobile
+      const onScreen =
+        r.left < window.innerWidth * 0.85 &&
+        r.right > window.innerWidth * 0.15 &&
+        r.top < window.innerHeight * 0.85 &&
+        r.bottom > window.innerHeight * 0.15
       if (!onScreen) return
       const v = videoEls.current[active]
       if (v && v.paused) {
@@ -78,15 +83,21 @@ export default function Footer() {
   useEffect(() => {
     const el = footerRef.current
     if (!el) return
+    // An IntersectionObserver keeps `visible` current for free. The interval used to call
+    // getBoundingClientRect() every 400ms forever — a forced synchronous layout on every
+    // tick, for the entire life of the page, even with the ending far off-screen.
+    let visible = false
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0 })
+    io.observe(el)
     const id = window.setInterval(() => {
-      const r = el.getBoundingClientRect()
-      const onScreen = r.left < window.innerWidth && r.right > 0 && r.top < window.innerHeight && r.bottom > 0
-      if (onScreen) {
-        const v = videoEls.current[active]
-        if (v && v.paused) playActive()
-      }
+      if (!visible) return
+      const v = videoEls.current[active]
+      if (v && v.paused) playActive()
     }, 400)
-    return () => window.clearInterval(id)
+    return () => {
+      io.disconnect()
+      window.clearInterval(id)
+    }
   }, [active])
 
   return (
